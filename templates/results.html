@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Optimized Allocation — Ad Budget Optimizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="page">
+  <span class="eyebrow">Optimized Allocation</span>
+  <h1>${{ "{:,.0f}".format(budget) }} budget, allocated</h1>
+
+  <div class="delta-callout">
+    <span class="delta-number">{{ "%+.1f"|format(improvement_pct) }}%</span>
+    <span class="delta-label">more predicted conversions than splitting this budget evenly across every channel.</span>
+  </div>
+
+  {% if unallocated > 1 %}
+  <div class="unallocated-note">
+    ${{ "{:,.0f}".format(unallocated) }} could not be allocated — every channel is at its maximum spend cap. Raise the caps in config.py to use the full budget.
+  </div>
+  {% endif %}
+
+  <div class="ledger-table">
+    <div class="ledger-row head">
+      <div>Channel</div>
+      <div>Response curve</div>
+      <div>Share of budget</div>
+      <div>Spend</div>
+      <div>Predicted conversions</div>
+    </div>
+
+    {% for row in channel_rows %}
+    <div class="ledger-row">
+      <div class="channel-name">{{ row.name }}</div>
+
+      <div class="sparkline-cell">
+        <svg width="120" height="32" viewBox="0 0 120 32" aria-label="Response curve for {{ row.name }}">
+          <polyline points="{{ row.sparkline_points }}"></polyline>
+        </svg>
+      </div>
+
+      <div class="bar-cell">
+        <div class="bar-track">
+          <div class="bar-fill" style="width: {{ row.share_pct }}%;"></div>
+        </div>
+        <span class="bar-caption">{{ "%.1f"|format(row.share_pct) }}% of budget</span>
+      </div>
+
+      <div class="figure">
+        ${{ "{:,.0f}".format(row.spend) }}
+        <span class="baseline">vs ${{ "{:,.0f}".format(row.baseline_spend) }} even split</span>
+      </div>
+
+      <div class="figure">
+        {{ "%.0f"|format(row.conversions) }}
+        <span class="baseline">vs {{ "%.0f"|format(row.baseline_conversions) }} even split</span>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="ledger-total">
+      <div>Total</div>
+      <div></div>
+      <div></div>
+      <div class="figure">${{ "{:,.0f}".format(budget - unallocated) }}</div>
+      <div class="figure">{{ "%.0f"|format(total_conversions) }}</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><span class="legend-swatch" style="background: var(--growth);"></span>Optimized allocation</span>
+    <span><span class="legend-swatch" style="background: var(--baseline-grey);"></span>Naive even split (baseline)</span>
+  </div>
+
+  <a href="/" class="back-link">← Run a different budget</a>
+</div>
+</body>
+</html>

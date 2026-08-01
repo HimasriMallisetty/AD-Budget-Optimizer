@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ad Budget Optimizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="page">
+  <span class="eyebrow">Budget Allocation</span>
+  <h1>Where should the next dollar go?</h1>
+  <p class="subhead">
+    Fits a diminishing-returns curve to each channel's actual historical
+    performance, then allocates your budget to maximize predicted
+    conversions — not an even split.
+  </p>
+
+  <form class="ledger-form" action="/optimize" method="post">
+    <div class="field-row">
+      <div class="field">
+        <label for="budget">Total budget</label>
+        <div class="field-input">
+          <span class="currency">$</span>
+          <input type="number" id="budget" name="budget" value="{{ default_budget }}" min="1" step="100" required autofocus>
+        </div>
+      </div>
+      <button type="submit" class="submit">Optimize allocation →</button>
+    </div>
+
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+  </form>
+
+  <p class="constraints-note">
+    Allocated across Google Ads, Facebook Ads, Instagram Ads, Email Marketing,
+    and LinkedIn Ads — each with its own minimum commitment and spend ceiling,
+    set in config.py.
+  </p>
+</div>
+</body>
+</html>
